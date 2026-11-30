@@ -33,20 +33,26 @@ const arabicDays = [
   "السبت",
 ];
 
-function statusColor(status) {
-  if (status === "confirmed") return "#f5b921";
-  if (status === "pending") return "#38bdf8";
-  return "#f87171";
-}
-
-function statusStripe(status) {
+function statusBadgeStyle(status) {
   if (status === "confirmed") {
-    return "linear-gradient(90deg, #f5b921 0%, #16a34a 100%)";
+    return {
+      color: "#16a34a",
+      background: "rgba(22, 163, 74, 0.12)",
+      border: "1px solid rgba(22, 163, 74, 0.35)",
+    };
   }
   if (status === "pending") {
-    return "linear-gradient(90deg, #38bdf8 0%, #0284c7 100%)";
+    return {
+      color: "#d99b06",
+      background: "rgba(245, 185, 33, 0.12)",
+      border: "1px solid rgba(245, 185, 33, 0.35)",
+    };
   }
-  return "linear-gradient(90deg, #ef4444 0%, #991b1b 100%)";
+  return {
+    color: "#dc2626",
+    background: "rgba(220, 38, 38, 0.12)",
+    border: "1px solid rgba(220, 38, 38, 0.35)",
+  };
 }
 
 function formatTime12(timeStr) {
@@ -138,8 +144,8 @@ export default function MyBookingsPage() {
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
   const [actionSuccess, setActionSuccess] = useState("");
-  const [filterTab, setFilterTab] = useState("all"); // "all" | "confirmed" | "pending" | "cancelled"
-  const [sortOrder, setSortOrder] = useState("asc"); // "asc" | "desc"
+  const [filterTab, setFilterTab] = useState("all");
+  const [sortOrder, setSortOrder] = useState("asc");
 
   const loadBookings = useCallback(async () => {
     if (!user?.id) return;
@@ -170,7 +176,7 @@ export default function MyBookingsPage() {
 
   async function handleCancel(bookingId) {
     const confirmed = window.confirm(
-      "هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟ سيتم تحديث حالة الحجز للملعب فورًا."
+      "هل أنت متأكد من إلغاء هذا الحجز؟"
     );
     if (!confirmed) return;
 
@@ -180,7 +186,7 @@ export default function MyBookingsPage() {
 
     try {
       await cancelBooking(bookingId, user.id);
-      setActionSuccess("تم إلغاء الحجز بنجاح عبر المنصة.");
+      setActionSuccess("تم إلغاء الحجز.");
       await loadBookings();
     } catch (cancelError) {
       setError(cancelError.message || "تعذر إلغاء الحجز.");
@@ -198,14 +204,13 @@ export default function MyBookingsPage() {
         : "";
 
     return [
-      "مباراتك القادمة على يلا نلعب!",
+      "تفاصيل حجز الماتش - يلا نلعب",
       `رقم الحجز: ${getBookingRef(booking)}`,
       `الملعب: ${venueName}`,
       `التاريخ: ${booking.date}`,
-      `التوقيت: ${timeFormatted}`,
-      remaining ? `المتبقي للدفع في الملعب: ${remaining}` : "",
+      `الموعد: ${timeFormatted}`,
+      remaining ? `المتبقي في الملعب: ${remaining}` : "",
       booking.venue?.maps_url ? `الموقع: ${booking.venue.maps_url}` : "",
-      "الحجز مؤكد وجاهز.",
     ]
       .filter(Boolean)
       .join("\n");
@@ -272,53 +277,36 @@ export default function MyBookingsPage() {
       className="container"
       dir="rtl"
       style={{
-        paddingTop: 32,
-        paddingBottom: 68,
-        maxWidth: 920,
+        paddingTop: 28,
+        paddingBottom: 64,
+        maxWidth: 880,
       }}
     >
-      {/* الهيدر الرئيسي */}
+      {/* رأس الصفحة */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: 14,
+          gap: 12,
           flexWrap: "wrap",
-          padding: "20px 24px",
-          borderRadius: 18,
-          background: "linear-gradient(135deg, #123524 0%, #0d1d16 100%)",
-          border: "1px solid rgba(245, 185, 33, 0.25)",
+          paddingBottom: 16,
+          borderBottom: "1px solid var(--border)",
         }}
       >
         <div>
-          <span
-            style={{
-              display: "inline-block",
-              fontSize: 11,
-              fontWeight: 700,
-              color: "#f5b921",
-              background: "rgba(245, 185, 33, 0.12)",
-              border: "1px solid rgba(245, 185, 33, 0.28)",
-              padding: "3px 10px",
-              borderRadius: 999,
-              marginBottom: 8,
-            }}
-          >
-            سجل مبارياتك وتذاكر الحجز
-          </span>
           <h1
             style={{
-              color: "#ffffff",
-              fontSize: 26,
+              color: "var(--text-strong)",
+              fontSize: 24,
               fontWeight: 800,
               margin: 0,
             }}
           >
             حجوزاتي
           </h1>
-          <p style={{ color: "#b7ccc2", fontSize: 14, margin: "4px 0 0" }}>
-            متابعة مواعيد مبارياتك، تفاصيل العربون الأونلاين، والمتبقي في الملعب
+          <p style={{ color: "var(--text-muted)", fontSize: 13.5, margin: "4px 0 0" }}>
+            مواعيد ماتشاتك وحالة الحجوزات والمبالغ المتبقية
           </p>
         </div>
 
@@ -326,37 +314,35 @@ export default function MyBookingsPage() {
           type="button"
           className="btn btn-outline"
           style={{
-            color: "#f5b921",
-            borderColor: "rgba(245, 185, 33, 0.45)",
-            background: "rgba(11, 20, 17, 0.65)",
             fontSize: 13,
-            padding: "9px 16px",
-            borderRadius: 10,
+            padding: "8px 14px",
+            borderRadius: 9,
             fontWeight: 700,
             display: "inline-flex",
             alignItems: "center",
-            gap: 8,
+            gap: 7,
           }}
           onClick={() => void loadBookings()}
         >
-          <RefreshCw size={17} /> تحديث الحالة
+          <RefreshCw size={15} />
+          <span>تحديث</span>
         </button>
       </div>
 
-      {/* إحصائيات سريعة */}
+      {/* ملخص سريع */}
       {!loading && bookings.length > 0 && (
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
-            gap: 12,
+            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            gap: 10,
             marginTop: 16,
           }}
         >
           <div
             style={{
-              padding: "14px 18px",
-              borderRadius: 14,
+              padding: "12px 14px",
+              borderRadius: 10,
               background: "var(--surface)",
               border: "1px solid var(--border)",
             }}
@@ -364,57 +350,63 @@ export default function MyBookingsPage() {
             <span style={{ fontSize: 12, color: "var(--text-muted)", display: "block" }}>
               إجمالي الحجوزات
             </span>
-            <strong style={{ fontSize: 22, color: "#f5b921" }}>{stats.total}</strong>
+            <strong style={{ fontSize: 19, color: "var(--text-strong)" }}>
+              {stats.total}
+            </strong>
           </div>
 
           <div
             style={{
-              padding: "14px 18px",
-              borderRadius: 14,
+              padding: "12px 14px",
+              borderRadius: 10,
               background: "var(--surface)",
               border: "1px solid var(--border)",
             }}
           >
             <span style={{ fontSize: 12, color: "var(--text-muted)", display: "block" }}>
-              المباريات المؤكدة
+              المؤكدة
             </span>
-            <strong style={{ fontSize: 22, color: "#22c55e" }}>{stats.confirmed}</strong>
+            <strong style={{ fontSize: 19, color: "#16a34a" }}>
+              {stats.confirmed}
+            </strong>
           </div>
 
           <div
             style={{
-              padding: "14px 18px",
-              borderRadius: 14,
+              padding: "12px 14px",
+              borderRadius: 10,
               background: "var(--surface)",
               border: "1px solid var(--border)",
             }}
           >
             <span style={{ fontSize: 12, color: "var(--text-muted)", display: "block" }}>
-              الملغية أو المرفوضة
+              الملغية / المرفوضة
             </span>
-            <strong style={{ fontSize: 22, color: "#f87171" }}>{stats.cancelled}</strong>
+            <strong style={{ fontSize: 19, color: "#dc2626" }}>
+              {stats.cancelled}
+            </strong>
           </div>
         </div>
       )}
 
-      {/* تنبيه الحماية والخصوصية */}
+      {/* ملاحظة الحجز */}
       <div
         style={{
-          marginTop: 14,
-          padding: "11px 16px",
-          borderRadius: 12,
-          background: "rgba(18, 53, 36, 0.35)",
-          border: "1px solid rgba(245, 185, 33, 0.35)",
+          marginTop: 12,
+          padding: "10px 14px",
+          borderRadius: 10,
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
           fontSize: 12.5,
-          color: "var(--text-strong)",
+          color: "var(--text-muted)",
           display: "flex",
           alignItems: "center",
-          gap: 10,
+          gap: 8,
         }}
       >
-        <ShieldCheck size={19} style={{ color: "#f5b921", flexShrink: 0 }} />
+        <ShieldCheck size={17} style={{ color: "#f5b921", flexShrink: 0 }} />
         <span>
-          <strong>حماية وخصوصية:</strong> دفع العربون وتأكيد الحجز وإدارته يتم أونلاين عبر المنصة مباشرة لضمان وضوح المواعيد وأمان الطرفين.
+          يتم تأكيد الحجوزات وإدارة المواعيد عبر المنصة، وباقي المبلغ يُدفع في الملعب حسب الاتفاق.
         </span>
       </div>
 
@@ -423,14 +415,15 @@ export default function MyBookingsPage() {
           role="status"
           style={{
             marginTop: 12,
-            color: "#22c55e",
+            color: "#16a34a",
             fontWeight: 700,
+            fontSize: 13.5,
             display: "flex",
             alignItems: "center",
             gap: 6,
           }}
         >
-          <CircleCheckBig size={18} /> تم تسجيل الحجز بنجاح وهو ظاهر في قائمتك بالأسفل.
+          <CircleCheckBig size={17} /> تم تسجيل حجزك بنجاح.
         </p>
       )}
 
@@ -439,36 +432,37 @@ export default function MyBookingsPage() {
           role="status"
           style={{
             marginTop: 12,
-            color: "#22c55e",
+            color: "#16a34a",
             fontWeight: 700,
+            fontSize: 13.5,
             display: "flex",
             alignItems: "center",
             gap: 6,
           }}
         >
-          <CircleCheckBig size={18} /> {actionSuccess}
+          <CircleCheckBig size={17} /> {actionSuccess}
         </p>
       )}
 
       {error && (
-        <p role="alert" style={{ marginTop: 12, color: "#f87171", fontWeight: 700 }}>
+        <p role="alert" style={{ marginTop: 12, color: "#dc2626", fontWeight: 700, fontSize: 13.5 }}>
           {error}
         </p>
       )}
 
-      {/* تبويبات الفلترة + زر الترتيب حسب رقم الحجز */}
+      {/* الفلترة والترتيب برقم الحجز */}
       {!loading && bookings.length > 0 && (
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            gap: 12,
-            marginTop: 20,
+            gap: 10,
+            marginTop: 18,
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {[
               { id: "all", label: `الكل (${stats.total})` },
               { id: "confirmed", label: `المؤكدة (${stats.confirmed})` },
@@ -486,12 +480,11 @@ export default function MyBookingsPage() {
                       : "1px solid var(--border)",
                     background: active ? "#f5b921" : "var(--surface)",
                     color: active ? "#0b1411" : "var(--text)",
-                    padding: "8px 16px",
-                    borderRadius: 999,
-                    fontSize: 13,
-                    fontWeight: 800,
+                    padding: "6px 13px",
+                    borderRadius: 8,
+                    fontSize: 12.5,
+                    fontWeight: 700,
                     cursor: "pointer",
-                    transition: "all 0.18s ease",
                   }}
                 >
                   {tab.label}
@@ -508,76 +501,77 @@ export default function MyBookingsPage() {
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 8,
-              padding: "8px 14px",
-              borderRadius: 10,
-              border: "1px solid rgba(245, 185, 33, 0.35)",
-              background: "#123524",
-              color: "#f5b921",
+              gap: 6,
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid var(--border)",
+              background: "var(--surface)",
+              color: "var(--text-strong)",
               fontSize: 12.5,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: "pointer",
             }}
           >
-            <ArrowDownUp size={15} />
+            <ArrowDownUp size={14} style={{ color: "#f5b921" }} />
             <span>
               {sortOrder === "asc"
-                ? "الترتيب برقم الحجز: تصاعدي"
-                : "الترتيب برقم الحجز: تنازلي"}
+                ? "رقم الحجز: تصاعدي"
+                : "رقم الحجز: تنازلي"}
             </span>
           </button>
         </div>
       )}
 
       {loading ? (
-        <p style={{ padding: 36, textAlign: "center", color: "var(--text-muted)" }}>
-          جاري تحميل حجوزاتك...
+        <p style={{ padding: 32, textAlign: "center", color: "var(--text-muted)" }}>
+          جاري تحميل الحجوزات...
         </p>
       ) : bookings.length === 0 ? (
         <div
           className="card"
           style={{
-            padding: 40,
-            marginTop: 20,
+            padding: 36,
+            marginTop: 18,
             textAlign: "center",
-            borderRadius: 18,
+            borderRadius: 12,
             border: "1px solid var(--border)",
           }}
         >
-          <MapPin size={38} color="#f5b921" aria-hidden="true" />
-          <h2 style={{ fontSize: 19, marginTop: 12, color: "var(--text-strong)" }}>
-            ليس لديك أي حجوزات حتى الآن
+          <MapPin size={32} color="#f5b921" aria-hidden="true" />
+          <h2 style={{ fontSize: 18, marginTop: 10, color: "var(--text-strong)" }}>
+            لا توجد حجوزات حتى الآن
           </h2>
-          <p style={{ color: "var(--text-muted)", fontSize: 14, marginTop: 6 }}>
-            اختار ملعبك، حدّد الموعد، وادفع العربون أونلاين عشان تبدأ ماتشك.
+          <p style={{ color: "var(--text-muted)", fontSize: 13.5, marginTop: 4 }}>
+            تصفح الملاعب المتاحة واحجز موعد ماتشك القادم.
           </p>
           <Link
             to="/venues"
             className="btn btn-primary"
-            style={{ marginTop: 18, display: "inline-block" }}
+            style={{ marginTop: 14, display: "inline-block" }}
           >
-            اكتشف الملاعب المتاحة
+            تصفح الملاعب
           </Link>
         </div>
       ) : sortedAndFilteredBookings.length === 0 ? (
         <div
           className="card"
           style={{
-            padding: 30,
-            marginTop: 20,
+            padding: 24,
+            marginTop: 18,
             textAlign: "center",
-            borderRadius: 16,
+            borderRadius: 12,
             border: "1px solid var(--border)",
           }}
         >
-          <p style={{ color: "var(--text-muted)", margin: 0 }}>
-            لا توجد حجوزات في هذا التبويب.
+          <p style={{ color: "var(--text-muted)", margin: 0, fontSize: 13.5 }}>
+            لا توجد حجوزات مطابقة لهذا الفلتر.
           </p>
         </div>
       ) : (
-        <div style={{ display: "grid", gap: 18, marginTop: 18 }}>
+        <div style={{ display: "grid", gap: 14, marginTop: 16 }}>
           {sortedAndFilteredBookings.map((booking) => {
             const bookingRef = getBookingRef(booking);
+            const badgeStyle = statusBadgeStyle(booking.status);
             const remainingAmount =
               booking.price != null && booking.deposit_amount != null
                 ? booking.price - booking.deposit_amount
@@ -588,324 +582,301 @@ export default function MyBookingsPage() {
                 key={booking.id}
                 className="card"
                 style={{
-                  borderRadius: 18,
-                  border: "1px solid rgba(245, 185, 33, 0.2)",
-                  boxShadow: "0 14px 32px rgba(0, 0, 0, 0.28)",
+                  borderRadius: 12,
+                  border: "1px solid var(--border)",
                   background: "var(--surface)",
-                  overflow: "hidden",
+                  padding: "16px 18px",
                 }}
               >
-                {/* شريط علوي يعكس حالة التذكرة */}
+                {/* صف العنوان ورقم الحجز والحالة */}
                 <div
                   style={{
-                    height: 4,
-                    width: "100%",
-                    background: statusStripe(booking.status),
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: 12,
+                    flexWrap: "wrap",
                   }}
-                />
-
-                <div style={{ padding: 22 }}>
-                  {/* رأس الكارت */}
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      gap: 14,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 10,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <h2
-                          style={{
-                            fontSize: 19,
-                            color: "var(--text-strong)",
-                            fontWeight: 800,
-                            margin: 0,
-                          }}
-                        >
-                          {booking.venue?.name || `الملعب #${booking.venue_id}`}
-                        </h2>
-                        <span
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 700,
-                            padding: "3px 9px",
-                            borderRadius: 7,
-                            background: "#123524",
-                            color: "#f5b921",
-                            border: "1px solid rgba(245, 185, 33, 0.25)",
-                            fontFamily: "monospace",
-                            direction: "ltr",
-                          }}
-                        >
-                          {bookingRef}
-                        </span>
-                      </div>
-
-                      {booking.venue?.address && (
-                        <p
-                          style={{
-                            color: "var(--text-muted)",
-                            fontSize: 13,
-                            margin: "6px 0 0",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 5,
-                          }}
-                        >
-                          <MapPinned size={15} style={{ color: "#f5b921" }} />
-                          <span>{booking.venue.address}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <span
-                      style={{
-                        color: statusColor(booking.status),
-                        background:
-                          booking.status === "confirmed"
-                            ? "rgba(245, 185, 33, 0.12)"
-                            : booking.status === "pending"
-                              ? "rgba(56, 189, 248, 0.12)"
-                              : "rgba(239, 68, 68, 0.14)",
-                        border: `1px solid ${statusColor(booking.status)}44`,
-                        padding: "6px 14px",
-                        borderRadius: 999,
-                        fontSize: 12.5,
-                        fontWeight: 800,
-                      }}
-                    >
-                      {statusLabels[booking.status] || booking.status}
-                    </span>
-                  </div>
-
-                  {/* شبكة بيانات المباراة والمبالغ */}
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
-                      gap: 12,
-                      marginTop: 18,
-                      padding: 16,
-                      borderRadius: 14,
-                      background: "rgba(11, 20, 17, 0.45)",
-                      border: "1px solid var(--border)",
-                    }}
-                  >
-                    <div>
-                      <span
-                        style={{
-                          fontSize: 12,
-                          color: "var(--text-muted)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 5,
-                        }}
-                      >
-                        <CalendarDays size={13} style={{ color: "#f5b921" }} />
-                        تاريخ المباراة
-                      </span>
-                      <strong
-                        style={{
-                          fontSize: 14,
-                          color: "var(--text-strong)",
-                          display: "block",
-                          marginTop: 4,
-                        }}
-                      >
-                        {formatArabicDate(booking.date)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span
-                        style={{
-                          fontSize: 12,
-                          color: "var(--text-muted)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 5,
-                        }}
-                      >
-                        <Clock size={13} style={{ color: "#f5b921" }} />
-                        توقيت المباراة
-                      </span>
-                      <strong
-                        style={{
-                          fontSize: 14,
-                          color: "var(--text-strong)",
-                          display: "block",
-                          marginTop: 4,
-                        }}
-                      >
-                        {formatTime12(booking.start_time)} -{" "}
-                        {formatTime12(booking.end_time)}
-                      </strong>
-                    </div>
-
-                    {booking.price != null && (
-                      <div>
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: "var(--text-muted)",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 5,
-                          }}
-                        >
-                          <Coins size={13} style={{ color: "#f5b921" }} />
-                          السعر الإجمالي
-                        </span>
-                        <strong
-                          style={{
-                            fontSize: 14,
-                            color: "var(--text-strong)",
-                            display: "block",
-                            marginTop: 4,
-                          }}
-                        >
-                          {booking.price} جنيه
-                        </strong>
-                      </div>
-                    )}
-
-                    {remainingAmount != null && (
-                      <div>
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: "var(--text-muted)",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 5,
-                          }}
-                        >
-                          <Wallet size={13} style={{ color: "#f5b921" }} />
-                          المتبقي للدفع في الملعب
-                        </span>
-                        <strong
-                          style={{
-                            fontSize: 14,
-                            color: "#f5b921",
-                            display: "block",
-                            marginTop: 4,
-                          }}
-                        >
-                          {remainingAmount} جنيه
-                        </strong>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* أزرار الإجراءات والمشاركة */}
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      gap: 10,
-                      marginTop: 18,
-                      paddingTop: 14,
-                      borderTop: "1px solid var(--border)",
-                    }}
-                  >
+                >
+                  <div>
                     <div
                       style={{
                         display: "flex",
-                        gap: 10,
-                        flexWrap: "wrap",
                         alignItems: "center",
+                        gap: 8,
+                        flexWrap: "wrap",
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => void handleShare(booking)}
+                      <h2
                         style={{
-                          fontSize: 13,
-                          padding: "8px 14px",
-                          borderRadius: 10,
-                          border: "1px solid rgba(37, 211, 102, 0.45)",
-                          background: "rgba(37, 211, 102, 0.12)",
-                          color: "#4ade80",
+                          fontSize: 17.5,
+                          color: "var(--text-strong)",
                           fontWeight: 700,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 7,
-                          cursor: "pointer",
+                          margin: 0,
                         }}
                       >
-                        <Share2 size={16} />
-                        <span>مشاركة تفاصيل المباراة</span>
-                      </button>
-
-                      {booking.venue?.maps_url && (
-                        <a
-                          href={booking.venue.maps_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-outline"
-                          style={{
-                            fontSize: 13,
-                            padding: "8px 14px",
-                            borderRadius: 10,
-                            color: "var(--text-strong)",
-                          }}
-                        >
-                          الاتجاهات
-                        </a>
-                      )}
-
-                      <Link
-                        to={`/venues/${booking.venue_id}`}
+                        {booking.venue?.name || `ملعب #${booking.venue_id}`}
+                      </h2>
+                      <span
                         style={{
-                          fontSize: 13,
-                          color: "#f5b921",
+                          fontSize: 12,
                           fontWeight: 600,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 5,
-                          padding: "6px 8px",
-                          textDecoration: "none",
+                          padding: "2px 8px",
+                          borderRadius: 6,
+                          background: "rgba(245, 185, 33, 0.1)",
+                          color: "#f5b921",
+                          border: "1px solid rgba(245, 185, 33, 0.25)",
+                          fontFamily: "monospace",
+                          direction: "ltr",
                         }}
                       >
-                        <MapPin size={15} aria-hidden="true" />
-                        <span>تفاصيل الملعب</span>
-                      </Link>
+                        {bookingRef}
+                      </span>
                     </div>
 
-                    {booking.status === "pending" && (
-                      <button
-                        type="button"
-                        disabled={cancellingId === booking.id}
-                        onClick={() => void handleCancel(booking.id)}
+                    {booking.venue?.address && (
+                      <p
                         style={{
+                          color: "var(--text-muted)",
                           fontSize: 12.5,
-                          padding: "8px 14px",
-                          borderRadius: 10,
-                          border: "1px solid rgba(248, 113, 113, 0.4)",
-                          background: "rgba(239, 68, 68, 0.12)",
-                          color: "#fca5a5",
-                          fontWeight: 700,
-                          cursor: "pointer",
+                          margin: "5px 0 0",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 5,
                         }}
                       >
-                        {cancellingId === booking.id
-                          ? "جاري الإلغاء..."
-                          : "إلغاء الحجز"}
-                      </button>
+                        <MapPinned size={14} style={{ color: "var(--text-muted)" }} />
+                        <span>{booking.venue.address}</span>
+                      </p>
                     )}
                   </div>
+
+                  <span
+                    style={{
+                      ...badgeStyle,
+                      padding: "4px 11px",
+                      borderRadius: 8,
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {statusLabels[booking.status] || booking.status}
+                  </span>
+                </div>
+
+                {/* تفاصيل الموعد والمبلغ */}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                    gap: 12,
+                    marginTop: 14,
+                    padding: "12px 14px",
+                    borderRadius: 10,
+                    border: "1px solid var(--border)",
+                  }}
+                >
+                  <div>
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        color: "var(--text-muted)",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
+                      }}
+                    >
+                      <CalendarDays size={13} />
+                      التاريخ
+                    </span>
+                    <strong
+                      style={{
+                        fontSize: 13.5,
+                        color: "var(--text-strong)",
+                        display: "block",
+                        marginTop: 3,
+                      }}
+                    >
+                      {formatArabicDate(booking.date)}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        color: "var(--text-muted)",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
+                      }}
+                    >
+                      <Clock size={13} />
+                      الموعد
+                    </span>
+                    <strong
+                      style={{
+                        fontSize: 13.5,
+                        color: "var(--text-strong)",
+                        display: "block",
+                        marginTop: 3,
+                      }}
+                    >
+                      {formatTime12(booking.start_time)} -{" "}
+                      {formatTime12(booking.end_time)}
+                    </strong>
+                  </div>
+
+                  {booking.price != null && (
+                    <div>
+                      <span
+                        style={{
+                          fontSize: 11.5,
+                          color: "var(--text-muted)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 4,
+                        }}
+                      >
+                        <Coins size={13} />
+                        الإجمالي
+                      </span>
+                      <strong
+                        style={{
+                          fontSize: 13.5,
+                          color: "var(--text-strong)",
+                          display: "block",
+                          marginTop: 3,
+                        }}
+                      >
+                        {booking.price} جنيه
+                      </strong>
+                    </div>
+                  )}
+
+                  {remainingAmount != null && (
+                    <div>
+                      <span
+                        style={{
+                          fontSize: 11.5,
+                          color: "var(--text-muted)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 4,
+                        }}
+                      >
+                        <Wallet size={13} />
+                        المتبقي في الملعب
+                      </span>
+                      <strong
+                        style={{
+                          fontSize: 13.5,
+                          color: "#f5b921",
+                          display: "block",
+                          marginTop: 3,
+                        }}
+                      >
+                        {remainingAmount} جنيه
+                      </strong>
+                    </div>
+                  )}
+                </div>
+
+                {/* أزرار الكارت */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    marginTop: 14,
+                    paddingTop: 12,
+                    borderTop: "1px solid var(--border)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void handleShare(booking)}
+                      className="btn btn-outline"
+                      style={{
+                        fontSize: 12.5,
+                        padding: "6px 12px",
+                        borderRadius: 8,
+                        fontWeight: 600,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                      }}
+                    >
+                      <Share2 size={14} />
+                      <span>مشاركة تفاصيل المباراة</span>
+                    </button>
+
+                    {booking.venue?.maps_url && (
+                      <a
+                        href={booking.venue.maps_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-outline"
+                        style={{
+                          fontSize: 12.5,
+                          padding: "6px 12px",
+                          borderRadius: 8,
+                          fontWeight: 600,
+                        }}
+                      >
+                        الموقع
+                      </a>
+                    )}
+
+                    <Link
+                      to={`/venues/${booking.venue_id}`}
+                      style={{
+                        fontSize: 12.5,
+                        color: "#f5b921",
+                        fontWeight: 600,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        padding: "5px 8px",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <MapPin size={14} aria-hidden="true" />
+                      <span>الملعب</span>
+                    </Link>
+                  </div>
+
+                  {booking.status === "pending" && (
+                    <button
+                      type="button"
+                      disabled={cancellingId === booking.id}
+                      onClick={() => void handleCancel(booking.id)}
+                      style={{
+                        fontSize: 12,
+                        padding: "6px 12px",
+                        borderRadius: 8,
+                        border: "1px solid rgba(220, 38, 38, 0.35)",
+                        background: "rgba(220, 38, 38, 0.1)",
+                        color: "#f87171",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {cancellingId === booking.id
+                        ? "جاري الإلغاء..."
+                        : "إلغاء الحجز"}
+                    </button>
+                  )}
                 </div>
               </article>
             );

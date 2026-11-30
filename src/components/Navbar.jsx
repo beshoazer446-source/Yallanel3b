@@ -11,13 +11,13 @@ import {
   Moon,
   Plus,
   Sun,
-  Trophy,
   User,
   UserPlus,
   X,
   LifeBuoy,
 } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import soccerLogo from "../../Logo/Glossy Gold Soccer Ball Emblem.png";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
 import "./Navbar.css";
@@ -91,8 +91,13 @@ export default function Navbar() {
           className="navbar-logo"
           onClick={closeMenus}
         >
-          <Trophy size={22} aria-hidden="true" style={{ color: "#f5b921" }} />
-          يلا نلعب
+          <img
+            src={soccerLogo}
+            alt="يلا نلعب"
+            className="navbar-logo-img"
+            style={{ width: 28, height: 28, objectFit: "contain" }}
+          />
+          <span>يلا نلعب</span>
         </Link>
 
         <nav className="navbar-links" aria-label="التنقل الرئيسي">
