@@ -21,7 +21,7 @@ const Footer = () => {
               <img
                 src={soccerLogo}
                 alt="يلا نلعب"
-                style={{ width: 20, height: 20, objectFit: 'contain' }}
+                style={{ width: 28, height: 28, objectFit: 'contain' }}
               />
             </span>
             <span>يلا نلعب</span>
