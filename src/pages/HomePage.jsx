@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, MapPin } from "lucide-react";
@@ -19,8 +18,8 @@ const steps = [
   },
   {
     number: "03",
-    title: "ارفع إثبات التحويل",
-    description: "حوّل العربون إلى الملعب وارفع صورة التحويل، ثم تابع حالة الطلب.",
+    title: "ادفع العربون أونلاين",
+    description: "ادفع العربون إلكترونيًا عبر بوابة الدفع لتأكيد حجزك فورًا، وتابع حالة الطلب.",
   },
 ];
 
@@ -60,8 +59,8 @@ export default function HomePage() {
           <p className="home-eyebrow">YALLANEL3B · حجز الملاعب أسهل</p>
           <h1>ملعبك الجاي،<br />على بُعد خطوات.</h1>
           <p className="home-hero-description">
-            اكتشف ملاعب قريبة منك، احجز موعدك أونلاين، وتابع طلبك لحد ما صاحب
-            الملعب يأكده.
+            اكتشف ملاعب قريبة منك، احجز موعدك أونلاين، وأكّد حجزك فورًا
+            بإتمام دفع العربون إلكترونيًا.
           </p>
           <div className="home-hero-actions">
             <Link to="/venues" className="btn btn-primary">اكتشف الملاعب</Link>
@@ -124,8 +123,8 @@ export default function HomePage() {
           <p className="home-eyebrow">لأصحاب الملاعب</p>
           <h2>إدارتك وحجوزاتك في مكان واحد</h2>
           <p>
-            أضف ملعبك، حدّد الأسعار والمواعيد وطرق الدفع، واستقبل طلبات الحجز
-            وإثباتات التحويل من لوحة التحكم.
+            أضف ملعبك، حدّد الأسعار والمواعيد وطرق الدفع، واستقبل الحجوزات
+            المؤكدة إلكترونيًا من لوحة التحكم.
           </p>
           <small>عمولة المنصة 10% من إجمالي قيمة الحجز بعد الموافقة، وتُسجل كمستحقات للتحصيل اليدوي من الأونر.</small>
         </div>
