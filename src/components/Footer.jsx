@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, LayoutDashboard } from 'lucide-react';
-import soccerLogo from '../../Logo/Glossy Gold Soccer Ball Emblem.png';
 import { useAuth } from '../context/useAuth';
 import './Footer.css';
 
@@ -17,15 +16,7 @@ const Footer = () => {
       <div className="footer-container">
         <div className="footer-brand">
           <Link to="/" className="footer-logo">
-            <span className="footer-logo-badge">
-              <img
-                src={soccerLogo}
-                alt="يلا نلعب"
-                style={{ width: 28, height: 28, objectFit: 'contain' }}
-              />
-            </span>
-            <span>يلا نلعب</span>
-            <span className="footer-tag-pill">Yallaneel3b</span>
+            <img src="/logo.svg" alt="يلا نلعب" className="footer-logo-img" />
           </Link>
           <p className="footer-tagline">
             احجز ملعبك ونظّم ماتشاتك بسهولة.

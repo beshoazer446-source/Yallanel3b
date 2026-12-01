@@ -60,11 +60,15 @@ export default function Login() {
         .eq("id", data.user.id)
         .single();
       if (profileError) {
-        setError(`تم تسجيل الدخول لكن تعذر تحميل نوع الحساب: ${profileError.message}`);
+        setError(
+          `تم تسجيل الدخول لكن تعذر تحميل نوع الحساب: ${profileError.message}`,
+        );
         return;
       }
 
-      navigate(location.state?.from?.pathname || homePath(profile.role), { replace: true });
+      navigate(location.state?.from?.pathname || homePath(profile.role), {
+        replace: true,
+      });
     } catch (loginError) {
       setError(loginError.message || "تعذر تسجيل الدخول.");
     } finally {
@@ -79,14 +83,17 @@ export default function Login() {
           type="button"
           className="auth-theme-toggle"
           onClick={toggleTheme}
-          aria-label={theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
+          aria-label={
+            theme === "dark"
+              ? "التبديل إلى الوضع الفاتح"
+              : "التبديل إلى الوضع الداكن"
+          }
         >
           {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
         </button>
         <div className="auth-box">
           <div className="auth-logo">
-            <span className="auth-logo-mark" />
-            يلا نلعب
+            <img src="/logo.svg" alt="يلا نلعب" className="auth-logo-img" />
           </div>
 
           <h1 className="auth-title">أهلاً بعودتك</h1>

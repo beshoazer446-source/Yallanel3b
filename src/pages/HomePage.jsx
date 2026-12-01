@@ -128,7 +128,7 @@ export default function HomePage() {
           </p>
           <small>عمولة المنصة 10% من إجمالي قيمة الحجز بعد الموافقة، وتُسجل كمستحقات للتحصيل اليدوي من الأونر.</small>
         </div>
-        <Link to="/register-owner" className="btn btn-primary">أنشئ حساب أونر</Link>
+        <Link to="/register?role=owner" className="btn btn-primary">أنشئ حساب أونر</Link>
       </section>
     </div>
   );

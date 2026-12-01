@@ -27,9 +27,15 @@ export default function ForgotPassword() {
     setLoading(true);
 
     try {
-      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim());
+      const { error: err } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+      );
       if (err) {
-        setError(err.message.includes("seconds") ? "استنى دقيقة وجرّب تاني" : err.message);
+        setError(
+          err.message.includes("seconds")
+            ? "استنى دقيقة وجرّب تاني"
+            : err.message,
+        );
         return;
       }
       setStep(2);
@@ -83,7 +89,9 @@ export default function ForgotPassword() {
     setLoading(true);
 
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
+      const { error: updateError } = await supabase.auth.updateUser({
+        password,
+      });
       if (updateError) {
         setError(updateError.message);
         return;
@@ -110,8 +118,7 @@ export default function ForgotPassword() {
       <div className="auth-panel">
         <div className="auth-box">
           <div className="auth-logo">
-            <span className="auth-logo-mark" />
-            يلا نلعب
+            <img src="/logo.svg" alt="يلا نلعب" className="auth-logo-img" />
           </div>
 
           {step === 1 && (

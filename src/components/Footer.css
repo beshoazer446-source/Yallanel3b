@@ -41,42 +41,15 @@
 .footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   text-decoration: none;
   color: #ffffff;
-  font-size: 1.12rem;
-  font-weight: 800;
 }
 
-.footer-logo-badge {
-  width: 30px;
-  height: 30px;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.footer-logo-badge img {
-  width: 28px;
-  height: 28px;
+.footer-logo-img {
+  width: 76px;
+  height: 76px;
   object-fit: contain;
   display: block;
-}
-
-.footer-tag-pill {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #f5b921;
-  background: rgba(245, 185, 33, 0.12);
-  border: 1px solid rgba(245, 185, 33, 0.28);
-  padding: 2px 8px;
-  border-radius: 999px;
 }
 
 .footer-tagline {
