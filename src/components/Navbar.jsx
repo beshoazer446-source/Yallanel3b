@@ -14,9 +14,9 @@ import {
   User,
   UserPlus,
   X,
+  LifeBuoy,
 } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import logoImage from "../../Logo/Glossy Gold Soccer Ball Emblem.png";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
 import "./Navbar.css";
@@ -90,8 +90,7 @@ export default function Navbar() {
           className="navbar-logo"
           onClick={closeMenus}
         >
-          <img src={logoImage} alt="" className="navbar-logo-img" />
-          يلا نلعب
+          <img src="/logo.svg" alt="يلا نلعب" className="navbar-logo-img" />
         </Link>
 
         <nav className="navbar-links" aria-label="التنقل الرئيسي">
@@ -106,6 +105,11 @@ export default function Navbar() {
               {(role === "user" || role === "owner") && (
                 <NavLink to={bookingsPath} onClick={closeMenus}>
                   {bookingsLabel}
+                </NavLink>
+              )}
+              {role === "user" && (
+                <NavLink to="/support" onClick={closeMenus}>
+                  الدعم
                 </NavLink>
               )}
               {role === "super_admin" && (
@@ -235,6 +239,11 @@ export default function Navbar() {
               {(role === "user" || role === "owner") && (
                 <NavLink to={bookingsPath} onClick={closeMenus}>
                   <CalendarDays size={18} /> {bookingsLabel}
+                </NavLink>
+              )}
+              {role === "user" && (
+                <NavLink to="/support" onClick={closeMenus}>
+                  <LifeBuoy size={18} /> الدعم
                 </NavLink>
               )}
               {role === "super_admin" && (

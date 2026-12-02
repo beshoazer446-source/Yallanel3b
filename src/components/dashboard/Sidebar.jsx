@@ -13,7 +13,7 @@ export default function Sidebar({
   user,
   onLogout,
   brandName = "Yallanel3b",
-  logo,
+  logo = "/logo.svg",
 }) {
   const { pathname } = useLocation();
 
@@ -34,9 +34,12 @@ export default function Sidebar({
     <aside className={className} aria-label="القائمة الجانبية">
       <div className="dash-sidebar-top">
         <div className="dash-brand">
-          {/* مكان اللوجو: لو اتبعت logo يتحط بدل الأيقونة المؤقتة */}
           <span className="dash-logo">
-            {logo || <Goal size={22} aria-hidden="true" />}
+            {logo ? (
+              <img src={logo} alt="" />
+            ) : (
+              <Goal size={22} aria-hidden="true" />
+            )}
           </span>
           <span className="dash-brand-name">{brandName}</span>
         </div>
@@ -46,7 +49,9 @@ export default function Sidebar({
           className="dash-collapse-btn"
           onClick={onToggleCollapse}
           aria-expanded={!collapsed}
-          aria-label={collapsed ? "فتح القائمة الجانبية" : "طي القائمة الجانبية"}
+          aria-label={
+            collapsed ? "فتح القائمة الجانبية" : "طي القائمة الجانبية"
+          }
         >
           <SquareChevronRight size={20} aria-hidden="true" />
         </button>

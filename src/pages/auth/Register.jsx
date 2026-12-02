@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { supabase } from "../../lib/supabaseClient";
 import { homePath } from "../../lib/homePath";
@@ -9,6 +9,10 @@ import "./Auth.css";
 export default function Register({ role = "user" }) {
   const { signUp } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [selectedRole, setSelectedRole] = useState(() =>
+    role === "owner" || searchParams.get("role") === "owner" ? "owner" : "user",
+  );
 
   const [step, setStep] = useState(1); // 1: البيانات | 2: كود التأكيد
   const [form, setForm] = useState({
@@ -50,8 +54,10 @@ export default function Register({ role = "user" }) {
     const email = form.email.trim().toLowerCase();
 
     try {
-      const { data: confirmed, error: confirmedError } =
-        await supabase.rpc("email_confirmed", { p_email: email });
+      const { data: confirmed, error: confirmedError } = await supabase.rpc(
+        "email_confirmed",
+        { p_email: email },
+      );
 
       if (!confirmedError && confirmed) {
         setError("الإيميل ده مسجّل بالفعل. سجّل دخولك.");
@@ -63,7 +69,7 @@ export default function Register({ role = "user" }) {
         email,
         password: form.password,
         phone: form.phone,
-        role,
+        role: selectedRole,
       });
 
       if (err) {
@@ -73,7 +79,7 @@ export default function Register({ role = "user" }) {
 
       // لو تأكيد الإيميل مقفول في Supabase بيدخل الحساب على طول
       if (data.session) {
-        navigate(homePath(role === "owner" ? "owner" : "user"));
+        navigate(homePath(selectedRole === "owner" ? "owner" : "user"));
         return;
       }
 
@@ -91,13 +97,12 @@ export default function Register({ role = "user" }) {
         <div className="auth-panel">
           <div className="auth-box">
             <div className="auth-logo">
-              <span className="auth-logo-mark" />
-              يلا نلعب
+              <img src="/logo.svg" alt="يلا نلعب" className="auth-logo-img" />
             </div>
             <VerifyEmailCode
               email={form.email.trim()}
               onVerified={() =>
-                navigate(homePath(role === "owner" ? "owner" : "user"))
+                navigate(homePath(selectedRole === "owner" ? "owner" : "user"))
               }
               onBack={() => setStep(1)}
             />
@@ -117,15 +122,16 @@ export default function Register({ role = "user" }) {
       <div className="auth-panel">
         <div className="auth-box">
           <div className="auth-logo">
-            <span className="auth-logo-mark" />
-            يلا نلعب
+            <img src="/logo.svg" alt="يلا نلعب" className="auth-logo-img" />
           </div>
 
           <h1 className="auth-title">
-            {role === "owner" ? "أنشئ حساب صاحب ملعب" : "أنشئ حسابك وابدأ اللعب"}
+            {selectedRole === "owner"
+              ? "سجّل ملعبك وابدأ استقبل الحجوزات"
+              : "أنشئ حسابك وابدأ اللعب"}
           </h1>
           <p className="auth-subtitle">
-            {role === "owner"
+            {selectedRole === "owner"
               ? "أضف ملعبك وحدد الأسعار والمواعيد وتابع حجوزاتك."
               : "احجز أفضل الملاعب وتابع مبارياتك بسهولة."}
           </p>
@@ -133,6 +139,24 @@ export default function Register({ role = "user" }) {
           {error && <div className="auth-error">{error}</div>}
 
           <form onSubmit={handleSubmit} noValidate>
+            <div className="auth-role-toggle" role="group" aria-label="نوع الحساب">
+              <button
+                type="button"
+                className={`auth-role-option${selectedRole === "user" ? " is-active" : ""}`}
+                aria-pressed={selectedRole === "user"}
+                onClick={() => setSelectedRole("user")}
+              >
+                لاعب
+              </button>
+              <button
+                type="button"
+                className={`auth-role-option${selectedRole === "owner" ? " is-active" : ""}`}
+                aria-pressed={selectedRole === "owner"}
+                onClick={() => setSelectedRole("owner")}
+              >
+                صاحب ملعب
+              </button>
+            </div>
             <div className="auth-field">
               <label className="auth-label" htmlFor="name">
                 الاسم بالكامل

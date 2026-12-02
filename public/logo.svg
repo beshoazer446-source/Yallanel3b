@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+<g transform="translate(600,430)">
+<path d="M0 330 C-40 270 -230 170 -230 0 A230 230 0 0 1 230 0 C230 170 40 270 0 330 Z" fill="#FFC84A" stroke="#FFC84A" stroke-width="24" stroke-linejoin="round"/>
+<circle cx="0" cy="0" r="150" fill="#FFF8E7"/>
+<polygon points="0,-60 57,-18 35,48 -35,48 -57,-18" fill="#0B3B2C" stroke="#0B3B2C" stroke-width="10" stroke-linejoin="round"/>
+<clipPath id="b"><circle r="150"/></clipPath><g clip-path="url(#b)" stroke="#0B3B2C" stroke-width="20" stroke-linecap="butt"><path d="M0 -60V-160"/><path d="M57 -18L170 -55"/><path d="M35 48L110 150"/><path d="M-35 48L-110 150"/><path d="M-57 -18L-170 -55"/></g>
+</g>
+<text x="600" y="930" text-anchor="middle" font-family="Noto Kufi Arabic" font-weight="900" font-size="190" fill="#FFC84A">يلا نلعب</text>
+<text x="600" y="1040" text-anchor="middle" font-family="Noto Sans Arabic, DejaVu Sans" font-weight="700" font-size="64" letter-spacing="8" fill="#FFF8E7">Yalla Nel3ab</text>
+</svg>
