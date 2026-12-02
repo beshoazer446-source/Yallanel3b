@@ -1,6 +1,9 @@
 /* صفحة حجوزات الأونر — مبنية على متغيرات وكلاسات index.css (.container / .card)
    ودعم الوضع الداكن جاي تلقائي من المتغيرات */
 .ob {
+  /* بعض الخطوط العربية بتعرض الأرقام الإنجليزية بشكل هندي (١٢٣) لما اللغة ar؛ ده بيوقف ده */
+  font-feature-settings: "locl" 0;
+  font-variant-numeric: lining-nums;
   padding-top: 32px;
   padding-bottom: 56px;
   color: var(--text);
@@ -137,6 +140,7 @@
   animation: ob-fade 0.15s ease-out;
 }
 .ob-drawer {
+  font-feature-settings: "locl" 0;
   position: absolute;
   top: 0;
   bottom: 0;
