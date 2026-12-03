@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import NotificationsBell from "./NotificationsBell";
 import {
-  Bell,
   CalendarDays,
   Home,
   LayoutDashboard,
@@ -155,14 +155,7 @@ export default function Navbar() {
                   <Plus size={17} /> إضافة ملعب
                 </Link>
               )}
-              <Link
-                to="/notifications"
-                className="navbar-icon-btn"
-                aria-label="الإشعارات"
-                title="الإشعارات"
-              >
-                <Bell size={19} aria-hidden="true" />
-              </Link>
+              <NotificationsBell userId={user.id} />
               <div className="navbar-profile" ref={menuRef}>
                 <button
                   type="button"
@@ -259,9 +252,7 @@ export default function Navbar() {
                   <Plus size={18} /> إضافة ملعب
                 </NavLink>
               )}
-              <NavLink to="/notifications" onClick={closeMenus}>
-                <Bell size={18} /> الإشعارات
-              </NavLink>
+              <NotificationsBell userId={user.id} showLabel />
               <button type="button" onClick={handleSignOut}>
                 <LogOut size={18} /> تسجيل الخروج
               </button>
