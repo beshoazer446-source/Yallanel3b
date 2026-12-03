@@ -20,6 +20,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import logoImage from "../../Logo/Glossy Gold Soccer Ball Emblem.png";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
+import WalletNavLink from "./WalletNavLink";
 import "./Navbar.css";
 
 export default function Navbar() {
@@ -157,6 +158,7 @@ export default function Navbar() {
                   <Plus size={17} /> إضافة ملعب
                 </Link>
               )}
+              <WalletNavLink />
               <Link
                 to="/notifications"
                 className="navbar-icon-btn"
@@ -261,6 +263,7 @@ export default function Navbar() {
                   <Plus size={18} /> إضافة ملعب
                 </NavLink>
               )}
+              <WalletNavLink variant="mobile" onNavigate={closeMenus} />
               <NavLink to="/notifications" onClick={closeMenus}>
                 <Bell size={18} /> الإشعارات
               </NavLink>

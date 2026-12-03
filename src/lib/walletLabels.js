@@ -2,11 +2,35 @@ import {
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
+  CirclePlus,
+  Percent,
   Undo2,
 } from "lucide-react";
 
 // direction: in = زيادة، out = خصم، internal = تحويل داخلي بين المعلّق والمتاح
+// الاتجاه بيتحدد من الـ type مش من إشارة المبلغ (الأنواع القديمة مبالغها موجبة دايمًا)
 export const TRANSACTION_TYPES = {
+  // ---------- محفظة اليوزر ----------
+  topup: {
+    label: "شحن المحفظة",
+    note: "أُضيف إلى رصيدك",
+    direction: "in",
+    icon: CirclePlus,
+  },
+  booking_payment: {
+    label: "دفع عربون حجز",
+    note: "خُصم من رصيدك",
+    direction: "out",
+    icon: ArrowUpRight,
+  },
+  booking_refund: {
+    label: "استرجاع عربون - إلغاء حجز",
+    note: "رجع إلى رصيدك",
+    direction: "in",
+    icon: Undo2,
+  },
+
+  // ---------- محفظة الأونر ----------
   deposit_credit: {
     label: "عربون حجز",
     note: "أُضيف للرصيد المعلّق",
@@ -36,6 +60,20 @@ export const TRANSACTION_TYPES = {
     note: "رجع إلى الرصيد المتاح",
     direction: "in",
     icon: ArrowDownLeft,
+  },
+
+  // ---------- محفظة المنصة (السوبر أدمن) ----------
+  platform_fee: {
+    label: "عمولة المنصة",
+    note: "",
+    direction: "in",
+    icon: Percent,
+  },
+  platform_fee_refund: {
+    label: "استرجاع عمولة - إلغاء حجز",
+    note: "",
+    direction: "out",
+    icon: Undo2,
   },
 };
 

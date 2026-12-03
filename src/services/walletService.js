@@ -9,11 +9,11 @@ async function releaseDueFunds() {
 }
 
 // ممكن ترجع null لو الأونر لسه معندوش محفظة
-async function fetchWallet(ownerId) {
+async function fetchWallet(userId) {
   const { data, error } = await supabase
     .from("wallets")
     .select("id, available_balance, pending_balance")
-    .eq("owner_id", ownerId)
+    .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
   return data;
@@ -51,7 +51,7 @@ async function fetchWithdrawals(walletId) {
 }
 
 // كل بيانات الصفحة مرة واحدة
-export async function loadWalletOverview(ownerId) {
+export async function loadWalletOverview(userId) {
   try {
     await releaseDueFunds();
   } catch (error) {
@@ -59,7 +59,7 @@ export async function loadWalletOverview(ownerId) {
     console.warn("release_my_due_funds failed:", error);
   }
 
-  const wallet = await fetchWallet(ownerId);
+  const wallet = await fetchWallet(userId);
   if (!wallet) {
     return {
       wallet: null,

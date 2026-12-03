@@ -1,28 +1,34 @@
-import { Receipt } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CURRENCY_LABEL, formatMoney } from "../../../lib/moneyUtils";
+import {
+  CURRENCY_LABEL,
+  formatCents,
+  toCents,
+} from "../../lib/moneyUtils";
 import {
   formatWalletDateTime,
   getTransactionConfig,
-} from "../../../lib/walletLabels";
-import EmptyState from "../../dashboard/ui/EmptyState";
+} from "../../lib/walletLabels";
+import "./wallet.css";
 
 const SIGNS = { in: "+", out: "-", internal: "" };
 
+// سجل معاملات المحفظة. مشترك بين اليوزر والأونر والأدمن.
+// emptyState: عنصر React يتعرض لما مفيش معاملات (كل صفحة بتبعت شكلها)
+// bookingLinkTo: رابط الحجوزات، أو دالة تُرجع رابطًا حسب رقم الحجز؛ لو null بنعرض "حجز #id" من غير رابط
+// loadMoreClassName: كلاسات زرار "تحميل المزيد" عشان يمشي مع شكل كل صفحة
 export default function TransactionsList({
   transactions,
   hasMore,
   loadingMore,
   moreError,
   onLoadMore,
+  emptyState = null,
+  bookingLinkTo = null,
+  loadMoreClassName = "btn btn-outline",
 }) {
   if (transactions.length === 0) {
     return (
-      <EmptyState
-        icon={Receipt}
-        title="لا توجد معاملات بعد"
-        description="أول حجز مؤكد هيظهر هنا، وهيتضاف عربونك للرصيد المعلّق."
-      />
+      emptyState ?? <p className="wallet-row-meta">لا توجد معاملات بعد.</p>
     );
   }
 
@@ -32,6 +38,10 @@ export default function TransactionsList({
         {transactions.map((transaction) => {
           const config = getTransactionConfig(transaction.type);
           const Icon = config.icon;
+          // الأنواع الجديدة مبالغها بإشارة (+/-)، فبنعرض القيمة المطلقة والاتجاه من الـ type
+          const absoluteAmount = formatCents(
+            Math.abs(toCents(transaction.amount) ?? 0),
+          );
 
           return (
             <li key={transaction.id} className="wallet-row">
@@ -48,9 +58,20 @@ export default function TransactionsList({
                   {transaction.booking_id ? (
                     <>
                       {" · "}
-                      <Link to="/owner/bookings" className="wallet-link">
-                        حجز #{transaction.booking_id}
-                      </Link>
+                      {bookingLinkTo ? (
+                        <Link
+                          to={
+                            typeof bookingLinkTo === "function"
+                              ? bookingLinkTo(transaction.booking_id)
+                              : bookingLinkTo
+                          }
+                          className="wallet-link"
+                        >
+                          حجز #{transaction.booking_id}
+                        </Link>
+                      ) : (
+                        <span>حجز #{transaction.booking_id}</span>
+                      )}
                     </>
                   ) : null}
                 </span>
@@ -61,7 +82,7 @@ export default function TransactionsList({
 
               <span className={`wallet-amount is-${config.direction}`} dir="ltr">
                 {SIGNS[config.direction]}
-                {formatMoney(transaction.amount)} <small>{CURRENCY_LABEL}</small>
+                {absoluteAmount} <small>{CURRENCY_LABEL}</small>
               </span>
             </li>
           );
@@ -78,7 +99,7 @@ export default function TransactionsList({
         <div className="wallet-more">
           <button
             type="button"
-            className="dash-btn dash-btn-secondary"
+            className={loadMoreClassName}
             onClick={onLoadMore}
             disabled={loadingMore}
           >
