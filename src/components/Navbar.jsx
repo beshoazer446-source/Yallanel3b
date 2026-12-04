@@ -157,14 +157,9 @@ export default function Navbar() {
                 </Link>
               )}
               <WalletNavLink />
-              <Link
-                to="/notifications"
-                className="navbar-icon-btn"
-                aria-label="الإشعارات"
-                title="الإشعارات"
-              >
-                <Bell size={19} aria-hidden="true" />
-              </Link>
+
+              {/*000000000*/}
+              
               <NotificationsBell userId={user.id} />
               <div className="navbar-profile" ref={menuRef}>
                 <button
@@ -263,9 +258,9 @@ export default function Navbar() {
                 </NavLink>
               )}
               <WalletNavLink variant="mobile" onNavigate={closeMenus} />
-              <NavLink to="/notifications" onClick={closeMenus}>
-                <Bell size={18} /> الإشعارات
-              </NavLink>
+              
+              {/*000000000*/}
+
               <NotificationsBell userId={user.id} showLabel />
               <button type="button" onClick={handleSignOut}>
                 <LogOut size={18} /> تسجيل الخروج
