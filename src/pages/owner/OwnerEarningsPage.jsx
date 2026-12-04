@@ -1,14 +1,15 @@
-import { Banknote, CircleAlert, CircleCheck, Clock, RefreshCw, X } from "lucide-react";
+import { Banknote, CircleAlert, CircleCheck, Clock, RefreshCw, X, Receipt } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import ErrorState from "../../components/dashboard/ui/ErrorState";
 import PageHeader from "../../components/dashboard/ui/PageHeader";
+import EmptyState from "../../components/dashboard/ui/EmptyState";
 import Skeleton from "../../components/dashboard/ui/Skeleton";
 import BalanceCards from "../../components/owner/wallet/BalanceCards";
-import TransactionsList from "../../components/owner/wallet/TransactionsList";
 import useOwnerWallet from "../../components/owner/wallet/useOwnerWallet";
 import WithdrawalModal from "../../components/owner/wallet/WithdrawalModal";
 import WithdrawalRequestsList from "../../components/owner/wallet/WithdrawalRequestsList";
-import "../../components/owner/wallet/wallet.css";
+import TransactionsList from "../../components/wallet/TransactionsList";
+import "../../components/wallet/wallet.css";
 import {
   CURRENCY_LABEL,
   MIN_WITHDRAWAL_CENTS,
@@ -39,6 +40,7 @@ export default function OwnerEarningsPage() {
   const [tab, setTab] = useState("transactions");
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  
 
   useEffect(() => {
     if (!successMessage) return undefined;
@@ -152,6 +154,15 @@ export default function OwnerEarningsPage() {
                 loadingMore={wallet.loadingMore}
                 moreError={wallet.moreError}
                 onLoadMore={wallet.loadMore}
+                emptyState={
+                  <EmptyState
+                    icon={Receipt}
+                    title="لا توجد معاملات بعد"
+                    description="أول حجز مؤكد هيظهر هنا، وهيتضاف عربونك للرصيد المعلّق."
+                  />
+                }
+                bookingLinkTo={(bookingId) => `/owner/bookings/${bookingId}`}
+                loadMoreClassName="dash-btn dash-btn-secondary"
               />
             ) : (
               <WithdrawalRequestsList withdrawals={wallet.withdrawals} />

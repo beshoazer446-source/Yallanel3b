@@ -19,8 +19,12 @@ const AdminSupportListPage = lazy(
 const AdminSupportTicketPage = lazy(
   () => import("./pages/admin/AdminSupportTicketPage"),
 );
+const AdminEarningsPage = lazy(
+  () => import("./pages/admin/AdminEarningsPage")
+);
 const AdminTransactionsPage = lazy(
-  () => import("./pages/admin/AdminTransactionsPage"),);
+  () => import("./pages/admin/AdminTransactionsPage")
+);
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const Login = lazy(() => import("./pages/auth/Login"));
@@ -36,6 +40,7 @@ const BookingPage = lazy(() => import("./pages/booking/BookingPage"));
 const BookingSuccessPage = lazy(
   () => import("./pages/booking/BookingSuccessPage"),
 );
+const WalletPage = lazy(() => import("./pages/wallet/WalletPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const OwnerOverviewPage = lazy(() => import("./pages/owner/OwnerOverviewPage"));
 const OwnerBookingsPage = lazy(() => import("./pages/owner/OwnerBookingsPage"));
@@ -80,6 +85,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={["user"]} />}>
             <Route path="/book/:venueId" element={<BookingPage />} />
             <Route path="/my-bookings" element={<MyBookingsPage />} />
+            <Route path="/wallet" element={<WalletPage />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
@@ -162,6 +168,7 @@ export default function App() {
               path="/admin/support/:ticketId"
               element={<AdminSupportTicketPage />}
             />
+            <Route path="/admin/earnings" element={<AdminEarningsPage />} />
             <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
           </Route>
         </Route>

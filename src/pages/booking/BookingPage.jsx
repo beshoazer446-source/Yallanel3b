@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Map, MapPinned, FileText, UserLock } from "lucide-react";
-import { supabase } from "../../lib/supabaseClient";
+import PaymentMethodModal from "../../components/booking/PaymentMethodModal";
+import { useWallet } from "../../context/useWallet";
 import { DEPOSIT_PERCENT } from "../../lib/constants";
+import { supabase } from "../../lib/supabaseClient";
+import { getWalletErrorMessage } from "../../lib/walletErrors";
 import "./BookingPage.css";
 
 // للتجربة فقط: true = مايحوّلش على /login لو اليوزر مش مسجّل دخول.
+// لازم يرجع false قبل العرض النهائي.
 const DEV_SKIP_LOGIN = false;
 
 function timeToMinutes(time) {
@@ -59,6 +63,9 @@ export default function BookingPage() {
     const navigate = useNavigate();
     const location = useLocation();
 
+    // رصيد المحفظة (مشترك مع الـ navbar وصفحة /wallet)
+    const wallet = useWallet();
+
     const [venue, setVenue] = useState(null);
     const [venueImage, setVenueImage] = useState(null);
     const [allHours, setAllHours] = useState([]);
@@ -72,6 +79,9 @@ export default function BookingPage() {
     const [message, setMessage] = useState("");
     const [isError, setIsError] = useState(false);
     const [isPaying, setIsPaying] = useState(false);
+
+    // كارد اختيار طريقة الدفع
+    const [paymentOpen, setPaymentOpen] = useState(false);
 
     function showMessage(text, error = false) {
         setMessage(text);
@@ -241,6 +251,8 @@ export default function BookingPage() {
         return availableSlots.sort((a, b) => a.start.localeCompare(b.start));
     }, [venue, date, workingHours, bookedSlots]);
 
+    // ---------- من هنا مفيش hooks: ممنوع نضيف hooks بعد أي return ----------
+
     if (loading) {
         return (
             <main className="booking-page" dir="rtl">
@@ -269,9 +281,11 @@ export default function BookingPage() {
         ? `${Math.floor(totalDurationMinutes / 60)} ساعة${totalDurationMinutes % 60 > 0 ? ` و ${totalDurationMinutes % 60} دقيقة` : ""}`
         : `${totalDurationMinutes} دقيقة`;
 
+    // الأرقام دي للعرض بس. السيرفر هو اللي بيحسب السعر والعربون الحقيقيين.
     const price = venue.price_per_hour * selectedSlots.length;
     const deposit = (price * DEPOSIT_PERCENT) / 100;
     const remainingAtVenue = price - deposit;
+    const depositCents = Math.round(deposit * 100);
 
     // استنتاج نوع الملعب من المميزات
     const pitchBadge = (() => {
@@ -292,21 +306,29 @@ export default function BookingPage() {
         showMessage("");
     }
 
-    async function handleBooking() {
+    // زرار "ادفع العربون": بيفتح كارد اختيار طريقة الدفع (الدفع نفسه بيحصل جواه)
+    function handleOpenPayment() {
         if (!hasSelection) {
             showMessage("اختار موعدًا أولًا.", true);
             return;
         }
 
-        if (isPaying) return;
+        showMessage("");
+        wallet.refresh(); // نجيب أحدث رصيد قبل ما اليوزر يختار
+        setPaymentOpen(true);
+    }
+
+    // method: "wallet" أو "online" (اللي اختاره اليوزر في الكارد)
+    async function handleBooking(method) {
+        if (!hasSelection || isPaying) return;
 
         setIsPaying(true);
-        showMessage("جاري تجهيز الدفع...");
 
         const { data: sessionData } = await supabase.auth.getSession();
 
         if (!DEV_SKIP_LOGIN && !sessionData?.session) {
             setIsPaying(false);
+            setPaymentOpen(false);
             navigate("/login", { state: { from: location.pathname } });
             return;
         }
@@ -316,14 +338,25 @@ export default function BookingPage() {
                 venue_id: venue.id,
                 date,
                 slots: selectedSlots.map(({ start, end }) => ({ start, end })),
-                payment_type: "online",
+                payment_type: method === "wallet" ? "wallet" : "online",
             },
         });
 
+        // 1) الرصيد مش كفاية: لازم نفحصها قبل بلوك الأخطاء العام (لأنها جاية جوه data.error كمان)
+        if (data?.code === "insufficient_balance") {
+            const missing = Math.ceil(Number(data.needed) - Number(data.balance));
+            setIsPaying(false);
+            setPaymentOpen(false);
+            navigate(Number.isFinite(missing) && missing > 0 ? `/wallet?amount=${missing}` : "/wallet");
+            return;
+        }
+
+        // 2) أي خطأ تاني
         if (error || data?.error) {
             console.error("paymob-payment error:", error, data);
+            setPaymentOpen(false);
             showMessage(
-                data?.error || error?.message || "حصلت مشكلة، جرّب تاني.",
+                data?.error || getWalletErrorMessage(error, "حصلت مشكلة، جرّب تاني."),
                 true
             );
             setIsPaying(false);
@@ -331,11 +364,19 @@ export default function BookingPage() {
             return;
         }
 
+        // 3) اتدفع من المحفظة والحجز اتأكد
+        if (data?.paid) {
+            navigate(`/booking-success?ref=${data.ref}`);
+            return;
+        }
+
+        // 4) دفع بالكارت: نحوّله لصفحة Paymob
         if (data?.checkout_url) {
             window.location.href = data.checkout_url;
             return;
         }
 
+        setPaymentOpen(false);
         showMessage("الطلب وصل، لكن رابط الدفع مش موجود.", true);
         setIsPaying(false);
     }
@@ -410,12 +451,12 @@ export default function BookingPage() {
                 </div>
 
                 <div className="deposit-info">
-                    <strong>العربون المطلوب:</strong> {DEPOSIT_PERCENT}% من إجمالي الحجز (يُخصم من السعر الكلي)
+                    <strong>العربون المطلوب:</strong> {DEPOSIT_PERCENT}% من إجمالي الحجز (يُخصم من السعر الكلي)، وبتدفعه من محفظتك أو بالكارت.
                 </div>
 
                 {/* سياسة الإلغاء */}
                 <div className="cancellation-policy">
-                    <strong><FileText size={18} /> سياسة الإلغاء:</strong> يمكنك إلغاء الحجز المعلّق مجانًا قبل الميعاد بـ {cancellationHours} ساعة على الأقل من خلال صفحة "حجوزاتي". بعد تأكيد الحجز أو مرور المدة، لا يمكن الإلغاء.
+                    <strong><FileText size={18} /> سياسة الإلغاء:</strong> يمكنك إلغاء حجزك قبل الميعاد بـ {cancellationHours} ساعة على الأقل من خلال صفحة "حجوزاتي"، وبيرجع العربون لمحفظتك فورًا. بعد المدة دي لا يمكن الإلغاء.
                 </div>
             </section>
 
@@ -581,10 +622,11 @@ export default function BookingPage() {
                 <button
                     type="button"
                     className="confirm-booking-button"
-                    onClick={() => handleBooking()}
+                    onClick={handleOpenPayment}
                     disabled={!hasSelection || isPaying}
+                    aria-haspopup="dialog"
                 >
-                    {isPaying ? "جاري التحويل..." : "ادفع العربون أونلاين"}
+                    ادفع العربون
                 </button>
 
                 {message && (
@@ -605,6 +647,18 @@ export default function BookingPage() {
                     <UserLock size={20} /> كل التواصل والحجز والإلغاء يتم من خلال المنصة فقط. لا يتم مشاركة أي بيانات تواصل شخصية بين اللاعبين وأصحاب الملاعب.
                 </p>
             </section>
+
+            {/* كارد اختيار طريقة الدفع */}
+            {paymentOpen && (
+                <PaymentMethodModal
+                    depositCents={depositCents}
+                    balanceCents={wallet.balanceCents}
+                    walletStatus={wallet.status}
+                    submitting={isPaying}
+                    onConfirm={handleBooking}
+                    onClose={() => setPaymentOpen(false)}
+                />
+            )}
         </main>
     );
 }

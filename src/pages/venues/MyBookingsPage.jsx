@@ -13,11 +13,16 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import CancelBookingModal from "../../components/booking/CancelBookingModal";
 import { useAuth } from "../../context/useAuth";
-import { cancelBooking, getUserBookings } from "../../services/bookingsService";
+import { useWallet } from "../../context/useWallet";
+import { CURRENCY_LABEL, formatMoney } from "../../lib/moneyUtils";
+import { getWalletErrorMessage } from "../../lib/walletErrors";
+import { getUserBookings } from "../../services/bookingsService";
+import { cancelMyBooking } from "../../services/cancelBookingService";
 
 const statusLabels = {
-  pending: "بانتظار التأكيد",
+  pending: "بانتظار الدفع",
   confirmed: "مؤكد",
   rejected: "مرفوض",
   cancelled: "ملغي",
@@ -136,22 +141,68 @@ function compareBookingsByNumber(a, b, sortOrder = "asc") {
   return sortOrder === "asc" ? diff : -diff;
 }
 
+// ---------- الإلغاء ----------
+
+// ميعاد بداية الحجز (بتوقيت الجهاز)
+function getBookingStart(booking) {
+  const parts = parseBookingDateParts(booking?.date);
+  if (!parts || !booking?.start_time) return null;
+  const [hours, minutes] = booking.start_time.slice(0, 5).split(":").map(Number);
+  return new Date(parts.year, parts.month - 1, parts.day, hours, minutes, 0);
+}
+
+function formatDeadline(date) {
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return `${arabicDays[date.getDay()]} ${iso} الساعة ${formatTime12(`${hh}:${mm}`)}`;
+}
+
+// الإلغاء متاح للحجز المعلّق أو المؤكد قبل الميعاد بـ cancellation_hours ساعة.
+// ده للعرض بس، والسيرفر هو اللي بيحسم (ويرجّع too late to cancel لو فات الوقت).
+// state: none = مفيش إلغاء | open = متاح | closed = فات الوقت
+function getCancelInfo(booking, nowMs) {
+  if (booking.status !== "pending" && booking.status !== "confirmed") {
+    return { state: "none" };
+  }
+
+  const start = getBookingStart(booking);
+  if (!start || start.getTime() <= nowMs) return { state: "none" };
+
+  const hours = Number(booking.venue?.cancellation_hours);
+  if (booking.venue?.cancellation_hours != null && Number.isFinite(hours)) {
+    const deadline = new Date(start.getTime() - hours * 3600000);
+    if (nowMs > deadline.getTime()) return { state: "closed", hours };
+    return { state: "open", deadline, hours };
+  }
+
+  // لو مش عارفين cancellation_hours نسيب السيرفر يقرر
+  return { state: "open", deadline: null, hours: null };
+}
+
 export default function MyBookingsPage() {
   const { user } = useAuth();
+  const wallet = useWallet();
   const location = useLocation();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [cancellingId, setCancellingId] = useState(null);
-  const [actionSuccess, setActionSuccess] = useState("");
+  const [actionSuccess, setActionSuccess] = useState(null); // { text, walletLink }
   const [filterTab, setFilterTab] = useState("all");
   const [sortOrder, setSortOrder] = useState("asc");
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  // كارد تأكيد الإلغاء
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelError, setCancelError] = useState("");
+  const [cancelling, setCancelling] = useState(false);
 
   const loadBookings = useCallback(async () => {
     if (!user?.id) return;
     try {
       const result = await getUserBookings(user.id);
       setBookings(Array.isArray(result) ? result : []);
+      setNowMs(Date.now());
       setError("");
     } catch (loadError) {
       setError(loadError.message || "تعذر تحميل حجوزاتك.");
@@ -174,24 +225,47 @@ export default function MyBookingsPage() {
     };
   }, [loadBookings]);
 
-  async function handleCancel(bookingId) {
-    const confirmed = window.confirm(
-      "هل أنت متأكد من إلغاء هذا الحجز؟"
-    );
-    if (!confirmed) return;
+  function openCancel(booking) {
+    setCancelError("");
+    setActionSuccess(null);
+    setCancelTarget(booking);
+  }
 
-    setCancellingId(bookingId);
-    setError("");
-    setActionSuccess("");
+  function closeCancel() {
+    if (cancelling) return;
+    setCancelTarget(null);
+    setCancelError("");
+  }
+
+  async function handleConfirmCancel() {
+    if (!cancelTarget || cancelling) return;
+
+    const target = cancelTarget;
+    const refunded = target.status === "confirmed" && target.deposit_amount != null;
+
+    setCancelling(true);
+    setCancelError("");
 
     try {
-      await cancelBooking(bookingId, user.id);
-      setActionSuccess("تم إلغاء الحجز.");
+      await cancelMyBooking(target.id);
+
+      setActionSuccess(
+        refunded
+          ? {
+              text: `تم إلغاء الحجز، ورجع العربون (${formatMoney(target.deposit_amount)} ${CURRENCY_LABEL}) لمحفظتك.`,
+              walletLink: true,
+            }
+          : { text: "تم إلغاء الحجز.", walletLink: false },
+      );
+      setCancelTarget(null);
+      wallet.refresh(); // نحدّث الرصيد اللي في الـ navbar
       await loadBookings();
-    } catch (cancelError) {
-      setError(cancelError.message || "تعذر إلغاء الحجز.");
+    } catch (cancelException) {
+      console.error("cancel_booking error:", cancelException);
+      setCancelError(getWalletErrorMessage(cancelException, "تعذر إلغاء الحجز."));
+      void loadBookings(); // ممكن حالة الحجز اتغيّرت
     } finally {
-      setCancellingId(null);
+      setCancelling(false);
     }
   }
 
@@ -407,6 +481,7 @@ export default function MyBookingsPage() {
         <ShieldCheck size={17} style={{ color: "#f5b921", flexShrink: 0 }} />
         <span>
           يتم تأكيد الحجوزات وإدارة المواعيد عبر المنصة، وباقي المبلغ يُدفع في الملعب حسب الاتفاق.
+          ولو لغيت حجز مؤكد في الوقت المسموح، العربون بيرجع لمحفظتك فورًا.
         </span>
       </div>
 
@@ -437,10 +512,19 @@ export default function MyBookingsPage() {
             fontSize: 13.5,
             display: "flex",
             alignItems: "center",
+            flexWrap: "wrap",
             gap: 6,
           }}
         >
-          <CircleCheckBig size={17} /> {actionSuccess}
+          <CircleCheckBig size={17} /> {actionSuccess.text}
+          {actionSuccess.walletLink && (
+            <Link
+              to="/wallet"
+              style={{ color: "inherit", textDecoration: "underline" }}
+            >
+              عرض المحفظة
+            </Link>
+          )}
         </p>
       )}
 
@@ -572,6 +656,7 @@ export default function MyBookingsPage() {
           {sortedAndFilteredBookings.map((booking) => {
             const bookingRef = getBookingRef(booking);
             const badgeStyle = statusBadgeStyle(booking.status);
+            const cancelInfo = getCancelInfo(booking, nowMs);
             const remainingAmount =
               booking.price != null && booking.deposit_amount != null
                 ? booking.price - booking.deposit_amount
@@ -856,32 +941,69 @@ export default function MyBookingsPage() {
                     </Link>
                   </div>
 
-                  {booking.status === "pending" && (
-                    <button
-                      type="button"
-                      disabled={cancellingId === booking.id}
-                      onClick={() => void handleCancel(booking.id)}
+                  {/* الإلغاء: متاح قبل الميعاد بـ cancellation_hours ساعة */}
+                  {cancelInfo.state === "open" && (
+                    <div
                       style={{
-                        fontSize: 12,
-                        padding: "6px 12px",
-                        borderRadius: 8,
-                        border: "1px solid rgba(220, 38, 38, 0.35)",
-                        background: "rgba(220, 38, 38, 0.1)",
-                        color: "#f87171",
-                        fontWeight: 700,
-                        cursor: "pointer",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "flex-end",
+                        gap: 4,
                       }}
                     >
-                      {cancellingId === booking.id
-                        ? "جاري الإلغاء..."
-                        : "إلغاء الحجز"}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => openCancel(booking)}
+                        style={{
+                          fontSize: 12,
+                          padding: "6px 12px",
+                          borderRadius: 8,
+                          border: "1px solid rgba(220, 38, 38, 0.35)",
+                          background: "rgba(220, 38, 38, 0.1)",
+                          color: "#f87171",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        إلغاء الحجز
+                      </button>
+                      {cancelInfo.deadline && (
+                        <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                          الإلغاء متاح حتى {formatDeadline(cancelInfo.deadline)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {cancelInfo.state === "closed" && (
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                      انتهى وقت الإلغاء ({cancelInfo.hours} ساعة قبل الميعاد)
+                    </span>
                   )}
                 </div>
               </article>
             );
           })}
         </div>
+      )}
+
+      {/* كارد تأكيد الإلغاء */}
+      {cancelTarget && (
+        <CancelBookingModal
+          venueName={cancelTarget.venue?.name || `ملعب #${cancelTarget.venue_id}`}
+          bookingRef={getBookingRef(cancelTarget)}
+          dateText={formatArabicDate(cancelTarget.date)}
+          timeText={`${formatTime12(cancelTarget.start_time)} - ${formatTime12(cancelTarget.end_time)}`}
+          refundText={
+            cancelTarget.status === "confirmed" && cancelTarget.deposit_amount != null
+              ? `${formatMoney(cancelTarget.deposit_amount)} ${CURRENCY_LABEL}`
+              : null
+          }
+          submitting={cancelling}
+          error={cancelError}
+          onConfirm={handleConfirmCancel}
+          onClose={closeCancel}
+        />
       )}
     </section>
   );

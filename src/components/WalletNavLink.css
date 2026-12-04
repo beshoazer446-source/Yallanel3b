@@ -1,0 +1,43 @@
+/* رابط المحفظة في الـ navbar */
+.navbar-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--navbar-text);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.navbar-wallet:hover {
+  background: rgba(255, 200, 87, 0.16);
+  border-color: var(--yellow);
+}
+
+.navbar-wallet:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.navbar-wallet-balance {
+  font-variant-numeric: tabular-nums;
+}
+
+/* جوه قائمة الموبايل: الرصيد على الطرف التاني من السطر */
+.navbar-mobile-menu .navbar-wallet-balance {
+  margin-inline-start: auto;
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+/* على الشاشات الضيقة جدًا نخلي الأيقونة بس */
+@media (max-width: 480px) {
+  .navbar-actions .navbar-wallet-balance {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 import {
   ClipboardList,
+  Landmark,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -29,6 +30,7 @@ export const adminNavSections = [
       { label: "الحجوزات", icon: ClipboardList, to: "/admin/bookings" },
       { label: "الدعم", icon: LifeBuoy, to: "/admin/support" },
       { label: "المعاملات", icon: Wallet, to: "/admin/transactions" },
+      { label: "أرباح المنصة", icon: Landmark, to: "/admin/earnings" },
     ],
   },
   {

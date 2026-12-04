@@ -60,7 +60,7 @@ export default function AdminTransactionsPage() {
     } else {
       const venueObj = data.venues.find((v) => String(v.id) === selectedVenue);
       const ownerWallet = venueObj
-        ? data.wallets.find((w) => String(w.owner_id) === String(venueObj.owner_id))
+        ? data.wallets.find((w) => String(w.user_id) === String(venueObj.owner_id))
         : null;
       totalAvailableWallets = Number(ownerWallet?.available_balance || 0);
     }

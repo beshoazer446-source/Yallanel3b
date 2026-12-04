@@ -19,6 +19,7 @@ import {
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
+import WalletNavLink from "./WalletNavLink";
 import "./Navbar.css";
 
 export default function Navbar() {
@@ -155,6 +156,15 @@ export default function Navbar() {
                   <Plus size={17} /> إضافة ملعب
                 </Link>
               )}
+              <WalletNavLink />
+              <Link
+                to="/notifications"
+                className="navbar-icon-btn"
+                aria-label="الإشعارات"
+                title="الإشعارات"
+              >
+                <Bell size={19} aria-hidden="true" />
+              </Link>
               <NotificationsBell userId={user.id} />
               <div className="navbar-profile" ref={menuRef}>
                 <button
@@ -252,6 +262,10 @@ export default function Navbar() {
                   <Plus size={18} /> إضافة ملعب
                 </NavLink>
               )}
+              <WalletNavLink variant="mobile" onNavigate={closeMenus} />
+              <NavLink to="/notifications" onClick={closeMenus}>
+                <Bell size={18} /> الإشعارات
+              </NavLink>
               <NotificationsBell userId={user.id} showLabel />
               <button type="button" onClick={handleSignOut}>
                 <LogOut size={18} /> تسجيل الخروج
