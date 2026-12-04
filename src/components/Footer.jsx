@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { CalendarCheck, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import './Footer.css';
 
@@ -15,60 +16,56 @@ const Footer = () => {
       <div className="footer-container">
         <div className="footer-brand">
           <Link to="/" className="footer-logo">
-            يلا نلعب
+            <img src="/logo.svg" alt="يلا نلعب" className="footer-logo-img" />
           </Link>
           <p className="footer-tagline">
-            منصتك الأسهل لحجز ملاعب كرة القدم وتنظيم المباريات مع أصحابك.
+            احجز ملعبك ونظّم ماتشاتك بسهولة.
           </p>
+          <span className="footer-copy">
+            © {new Date().getFullYear()} يلا نلعب
+          </span>
         </div>
 
-        <div className="footer-links">
-          <h4>روابط سريعة</h4>
-          <ul>
-            <li>
-              <Link to="/">الرئيسية</Link>
-            </li>
-            <li>
-              <Link to="/venues">الملاعب</Link>
-            </li>
+        <nav className="footer-nav" aria-label="روابط سريعة">
+          <Link to="/">الرئيسية</Link>
+          <Link to="/venues">الملاعب</Link>
 
-            {!user ? (
-              <>
-                <li>
-                  <Link to="/login">تسجيل الدخول</Link>
-                </li>
-                <li>
-                  <Link to="/register">إنشاء حساب</Link>
-                </li>
-              </>
-            ) : isOwner ? (
-              <>
-                <li>
-                  <Link to="/owner/dashboard">لوحة تحكم المالك</Link>
-                </li>
-                <li>
-                  <Link to="/owner/venues">ملاعبي</Link>
-                </li>
-                <li>
-                  <Link to="/owner/bookings">حجوزات الملاعب</Link>
-                </li>
-              </>
-            ) : (
-              <>
-                <li>
-                  <Link to="/my-bookings">حجوزاتي</Link>
-                </li>
-                <li>
-                  <Link to="/profile">الملف الشخصي</Link>
-                </li>
-              </>
-            )}
-          </ul>
+          {!user ? (
+            <>
+              <Link to="/login">دخول</Link>
+              <Link to="/register">حساب جديد</Link>
+            </>
+          ) : isOwner ? (
+            <>
+              <Link to="/owner/dashboard">لوحة التحكم</Link>
+              <Link to="/owner/bookings">الحجوزات</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/my-bookings">حجوزاتي</Link>
+              <Link to="/profile">حسابي</Link>
+            </>
+          )}
+        </nav>
+
+        <div className="footer-action">
+          {!user ? (
+            <Link to="/venues" className="footer-cta-btn">
+              <CalendarCheck size={16} />
+              <span>احجز الآن</span>
+            </Link>
+          ) : isOwner ? (
+            <Link to="/owner/dashboard" className="footer-cta-btn">
+              <LayoutDashboard size={16} />
+              <span>لوحة المالك</span>
+            </Link>
+          ) : (
+            <Link to="/venues" className="footer-cta-btn">
+              <CalendarCheck size={16} />
+              <span>احجز ملعب</span>
+            </Link>
+          )}
         </div>
-      </div>
-
-      <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} يلا نلعب. جميع الحقوق محفوظة.</p>
       </div>
     </footer>
   );

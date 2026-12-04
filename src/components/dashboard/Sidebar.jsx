@@ -1,7 +1,6 @@
 import { Goal, SquareChevronRight, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { getInitials, isItemActive } from "./dashboardUtils";
-import logoImage from "../../../Logo/Glossy Gold Soccer Ball Emblem.png";
 
 // Sidebar عام: بياخد الأقسام من config، فنفس الكومبوننت يخدم الأونر والسوبر أدمن.
 // مفيش فيه state خاص بيه، كل حاجة جاية من DashboardLayout.
@@ -14,7 +13,7 @@ export default function Sidebar({
   user,
   onLogout,
   brandName = "Yallanel3b",
-  logo = logoImage,
+  logo = "/logo.svg",
 }) {
   const { pathname } = useLocation();
 
@@ -50,7 +49,9 @@ export default function Sidebar({
           className="dash-collapse-btn"
           onClick={onToggleCollapse}
           aria-expanded={!collapsed}
-          aria-label={collapsed ? "فتح القائمة الجانبية" : "طي القائمة الجانبية"}
+          aria-label={
+            collapsed ? "فتح القائمة الجانبية" : "طي القائمة الجانبية"
+          }
         >
           <SquareChevronRight size={20} aria-hidden="true" />
         </button>

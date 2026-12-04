@@ -165,12 +165,12 @@ export async function getAdminWithdrawals() {
   if (walletIds.length) {
     const { data: walletRows, error: walletError } = await supabase
       .from("wallets")
-      .select("id, owner_id")
+      .select("id, user_id")
       .in("id", walletIds);
     if (walletError) throw walletError;
     wallets = byId(walletRows);
 
-    const ownerIds = [...new Set((walletRows ?? []).map((w) => w.owner_id))];
+    const ownerIds = [...new Set((walletRows ?? []).map((w) => w.user_id))];
     if (ownerIds.length) {
       const { data: profiles, error: profileError } = await supabase
         .from("profiles")
@@ -185,7 +185,7 @@ export async function getAdminWithdrawals() {
     const wallet = wallets.get(String(request.wallet_id));
     return {
       ...request,
-      owner: wallet ? owners.get(String(wallet.owner_id)) ?? null : null,
+      owner: wallet ? owners.get(String(wallet.user_id)) ?? null : null,
     };
   });
 }
@@ -207,7 +207,7 @@ export async function getAdminTransactions() {
       supabase.from("venues").select("id, name, city, owner_id"),
       supabase
         .from("wallets")
-        .select("id, owner_id, available_balance, pending_balance"),
+        .select("id, user_id, available_balance, pending_balance"),
       supabase
         .from("wallet_transactions")
         .select("id, wallet_id, type, amount, created_at, booking_id")
@@ -250,7 +250,7 @@ export async function getAdminTransactions() {
 
   const venuesMap = byId(venues);
   const walletByOwner = new Map(
-    wallets.map((w) => [String(w.owner_id), w]),
+    wallets.map((w) => [String(w.user_id), w]),
   );
 
   // ربط كل معاملة بتفاصيل الملعب والمالك والحسابات المالية
@@ -287,7 +287,7 @@ export async function getAdminTransactions() {
     const confirmedTx = vTx.filter((t) => t.status === "confirmed");
     const pendingTx = vTx.filter((t) => t.status === "pending");
     const owner = profilesMap.get(String(v.owner_id)) ?? null;
-    const wallet = walletByOwner.get(String(v.owner_id)) ?? null;
+    const wallet = walletByOwner.get(String(v.user_id)) ?? null;
 
     const grossRevenue = confirmedTx.reduce((s, t) => s + t.totalPrice, 0);
     const totalDeposits = confirmedTx.reduce((s, t) => s + t.depositAmount, 0);

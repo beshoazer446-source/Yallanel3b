@@ -9,7 +9,7 @@ export default function AdminLayout() {
     <DashboardLayout
       sections={adminNavSections}
       extraTitles={adminExtraPageTitles}
-      brandName="Yallnel3ab Admin"
+      brandName="Yallanel3b"
     />
   );
 }

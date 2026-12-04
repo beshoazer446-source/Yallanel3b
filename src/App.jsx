@@ -19,8 +19,12 @@ const AdminSupportListPage = lazy(
 const AdminSupportTicketPage = lazy(
   () => import("./pages/admin/AdminSupportTicketPage"),
 );
+const AdminEarningsPage = lazy(
+  () => import("./pages/admin/AdminEarningsPage")
+);
 const AdminTransactionsPage = lazy(
-  () => import("./pages/admin/AdminTransactionsPage"),);
+  () => import("./pages/admin/AdminTransactionsPage")
+);
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const Login = lazy(() => import("./pages/auth/Login"));
@@ -164,6 +168,7 @@ export default function App() {
               path="/admin/support/:ticketId"
               element={<AdminSupportTicketPage />}
             />
+            <Route path="/admin/earnings" element={<AdminEarningsPage />} />
             <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
           </Route>
         </Route>

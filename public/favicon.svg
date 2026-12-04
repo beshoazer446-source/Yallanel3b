@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="300 180 600 600">
+  <g transform="translate(600 430)">
+    <path d="M0 330C-40 270-230 170-230 0a230 230 0 0 1 460 0c0 170-190 270-230 330Z" fill="#FFC84A" stroke="#FFC84A" stroke-width="24" stroke-linejoin="round"/>
+    <circle r="150" fill="#FFF8E7"/>
+    <polygon points="0,-60 57,-18 35,48 -35,48 -57,-18" fill="#0B3B2C" stroke="#0B3B2C" stroke-width="10" stroke-linejoin="round"/>
+    <clipPath id="ball-clip"><circle r="150"/></clipPath>
+    <g clip-path="url(#ball-clip)" stroke="#0B3B2C" stroke-width="20" stroke-linecap="butt">
+      <path d="M0-60v-100"/>
+      <path d="m57-18 113-37"/>
+      <path d="m35 48 75 102"/>
+      <path d="m-35 48-75 102"/>
+      <path d="m-57-18-113-37"/>
+    </g>
+  </g>
+</svg>
