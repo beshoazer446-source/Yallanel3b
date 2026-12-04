@@ -7,6 +7,10 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.navbar.mobile-menu-open {
+  z-index: 70;
+}
+
 .navbar-inner {
   display: flex;
   align-items: center;
@@ -246,6 +250,8 @@
   }
 
   .navbar-mobile-menu {
+    position: relative;
+    z-index: 61;
     display: grid;
     gap: 6px;
     max-height: calc(100vh - 62px);

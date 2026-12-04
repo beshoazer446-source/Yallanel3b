@@ -3,6 +3,8 @@ import { Bell } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import "./NotificationsBell.css";
 
+let notificationChannelSequence = 0;
+
 function formatTime(createdAt) {
   const diffMinutes = Math.floor((Date.now() - new Date(createdAt)) / 60000);
 
@@ -73,8 +75,9 @@ export default function NotificationsBell({ userId, showLabel = false }) {
   useEffect(() => {
     if (!userId) return undefined;
 
+    notificationChannelSequence += 1;
     const channel = supabase
-      .channel(`notifications:${userId}`)
+      .channel(`notifications:${userId}:${notificationChannelSequence}`)
       .on(
         "postgres_changes",
         {
