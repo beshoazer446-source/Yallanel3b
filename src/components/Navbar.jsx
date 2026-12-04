@@ -84,7 +84,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="navbar">
+    <header className={`navbar${mobileOpen ? " mobile-menu-open" : ""}`}>
       <div className="navbar-inner">
         <Link
           to={isLoggedIn ? homePath : "/"}
